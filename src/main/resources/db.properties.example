@@ -1,0 +1,5 @@
+# 复制为 db.properties 后填写真实口令；db.properties 已被 .gitignore 排除，切勿提交
+# 也可用环境变量 TAX_DB_URL / TAX_DB_USER / TAX_DB_PASSWORD 覆盖（优先级更高）
+url=jdbc:mysql://127.0.0.1:3307/taxdb?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+user=root
+password=
