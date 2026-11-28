@@ -1,0 +1,44 @@
+# 一键启动 MySQL 8 + Tomcat 9 应用（实验七部署加固项）
+# 用法：cp .env.example .env && ./mvnw clean package -DskipTests && docker compose up -d --build
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: tax-mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_DATABASE: taxdb
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-taxdemo}
+      MYSQL_ROOT_HOST: "%"
+      TZ: Asia/Shanghai
+    ports:
+      - "${MYSQL_PORT:-3307}:3306"
+    volumes:
+      - tax-mysql-data:/var/lib/mysql
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-taxdemo}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    container_name: tax-app
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      TAX_DB_URL: jdbc:mysql://mysql:3306/taxdb?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      TAX_DB_USER: root
+      TAX_DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-taxdemo}
+      TZ: Asia/Shanghai
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/qimo/health.jsp || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  tax-mysql-data:
