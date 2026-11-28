@@ -190,3 +190,11 @@ bash scripts/verify.sh http://127.0.0.1:8080/qimo
 | 本手册 | `DEPLOY.md` |
 | 项目说明 / 配对部署验证 | `README.md` |
 | 冲突与配对记录 | `docs/AI-CONFLICT-LOG.md`、`docs/PAIR-DEPLOY.md` |
+
+## 9. 本次部署实测记录（2026-11-28）
+
+- `catalina.bat version` → Apache Tomcat/9.0.98；JDK 1.8.0_491；MySQL 8.0.46（127.0.0.1:3307）。
+- `./mvnw clean package -DskipTests` → `target/qimo.war`（9,919,922 字节）构建成功。
+- `bash scripts/verify.sh http://127.0.0.1:8080/qimo` → 健康检查 OK、登录返回 Token、纳税人/申报列表返回真实数据、负数计税金额 HTTP 400。
+- 首次验证出现 500 `Every derived table must have its own alias`，修复 7 处后二次验证全部通过；另一次 500 出现在热部署空窗期。
+- Git Bash 下 `catalina.sh` 因 `CATALINA_HOME` 含冒号无法启动，改用 `catalina.bat run`。
